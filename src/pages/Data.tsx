@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { currentYear, exportData, importData, olderSessions, resetAll } from '../db';
+import { LIMITS, validateBackup } from '../backup';
 import { toISODate } from '../utils';
 
 export function Data() {
@@ -21,12 +22,30 @@ export function Data() {
   };
 
   const doImport = async (file: File) => {
+    // 1) tamanho e formato  2) validação completa  3) só então pede confirmação e substitui
+    if (file.size > LIMITS.fileBytes) {
+      setMsg(`Arquivo grande demais (máximo ${LIMITS.fileBytes / 1024 / 1024} MB). Nada foi importado.`);
+      return;
+    }
+    let data: unknown;
+    try {
+      data = JSON.parse(await file.text());
+    } catch {
+      setMsg('O arquivo não é um JSON válido. Nada foi importado.');
+      return;
+    }
+    try {
+      validateBackup(data);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Backup inválido. Nada foi importado.');
+      return;
+    }
     if (!confirm('Importar vai SUBSTITUIR todos os dados atuais. Continuar?')) return;
     try {
-      await importData(JSON.parse(await file.text()));
+      await importData(data);
       setMsg('Backup importado com sucesso.');
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Falha ao importar.');
+      setMsg(e instanceof Error ? e.message : 'Falha ao importar. Nada foi alterado.');
     }
   };
 

@@ -1,4 +1,5 @@
 import type { PrevEntry, SessionEntry, SetLog } from '../db';
+import { clampField, LIMITS } from '../backup';
 import {
   cardioDelta,
   doneSets,
@@ -102,7 +103,7 @@ function SetRows({
                 aria-label={`Carga da série ${i + 1} de ${entry.exerciseName}`}
                 value={s.weight || ''}
                 placeholder={fmtNum(entry.weight)}
-                onChange={(ev) => setAt(i, { weight: num(ev.target.value) })}
+                onChange={(ev) => setAt(i, { weight: clampField('weight', num(ev.target.value)) })}
               />
             </span>
             <span role="cell">
@@ -115,7 +116,7 @@ function SetRows({
                 aria-label={`Repetições da série ${i + 1} de ${entry.exerciseName}`}
                 value={s.reps || ''}
                 placeholder={String(entry.reps)}
-                onChange={(ev) => setAt(i, { reps: num(ev.target.value) })}
+                onChange={(ev) => setAt(i, { reps: clampField('reps', num(ev.target.value)) })}
               />
             </span>
             <span className="num muted small" role="cell">
@@ -140,6 +141,8 @@ function SetRows({
           <button
             type="button"
             className="btn btn-ghost btn-sm"
+            disabled={sets.length >= LIMITS.setsPerExercise}
+            title={sets.length >= LIMITS.setsPerExercise ? `Máximo de ${LIMITS.setsPerExercise} séries` : undefined}
             onClick={() => onChange([...sets, { weight: sets[sets.length - 1]?.weight ?? entry.weight, reps: 0 }])}
           >
             + Série
@@ -197,7 +200,7 @@ function CardioRow({
             inputMode="numeric"
             aria-label={`Minutos de ${entry.exerciseName}`}
             value={entry.minutes || ''}
-            onChange={(ev) => onChange({ minutes: num(ev.target.value) })}
+            onChange={(ev) => onChange({ minutes: clampField('minutes', num(ev.target.value)) })}
           />
         </label>
         <label className="mini-field">
@@ -210,7 +213,7 @@ function CardioRow({
             inputMode="decimal"
             aria-label={`Distância em km de ${entry.exerciseName}`}
             value={entry.distance || ''}
-            onChange={(ev) => onChange({ distance: num(ev.target.value) })}
+            onChange={(ev) => onChange({ distance: clampField('distance', num(ev.target.value)) })}
           />
         </label>
       </div>

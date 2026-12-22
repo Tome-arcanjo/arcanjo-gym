@@ -33,7 +33,7 @@ export function ExercisePicker({ open, onClose, onPick }: Props) {
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   const createQuick = async () => {
-    const name = q.trim();
+    const name = q.trim().slice(0, 120);
     if (!name) return;
     const id = await db.exercises.add({ name, group: group || 'Outros', custom: true });
     setSelected((s) => [...s, id]);

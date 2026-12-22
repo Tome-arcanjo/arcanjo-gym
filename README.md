@@ -4,7 +4,7 @@ Aplicativo pessoal de academia: treinos, checklist mensal, volume e progressão 
 
 ## Stack
 
-- **React 18 + TypeScript + Vite**: interface
+- **React 18 + TypeScript + Vite 6**: interface
 - **Dexie (IndexedDB)**: banco de dados local, no próprio navegador (não precisa de servidor)
 - CSS puro, sem framework (paleta preto e amarelo)
 
@@ -15,8 +15,9 @@ npm install
 npm run dev
 ```
 
-Abra o endereço que aparecer no terminal (ex.: http://localhost:5173).
-Para usar no celular na mesma rede Wi-Fi, abra o endereço "Network" que o Vite mostra.
+Abra http://localhost:5173. O servidor de desenvolvimento só aceita conexões do próprio computador
+(não fica exposto na rede). Para usar no celular, use o endereço publicado no GitHub Pages
+(veja a seção abaixo).
 
 Build de produção: `npm run build` (saída em `dist/`).
 
@@ -102,6 +103,11 @@ src/
 ```
 
 ## Sobre os dados
+
+**Importação segura:** antes de substituir qualquer coisa, o backup é validado por inteiro
+([src/backup.ts](src/backup.ts)): tipos, datas no formato AAAA-MM-DD e existentes, números finitos e
+não negativos, limite de 20 séries por exercício e de tamanho (20 MB), ids repetidos e referências.
+Se qualquer campo for inválido, o arquivo inteiro é rejeitado e nada é alterado.
 
 Tudo fica salvo **só neste navegador** (IndexedDB). Limpar os dados do site apaga o histórico,
 por isso use **Dados → Exportar backup** de vez em quando.

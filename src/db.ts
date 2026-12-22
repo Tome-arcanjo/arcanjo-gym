@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import { SEED_EXERCISES } from './seed';
+import { validateBackup } from './backup';
 
 // ---------- Modelos ----------
 
@@ -238,21 +239,18 @@ export async function exportData(): Promise<BackupFile> {
   };
 }
 
+/**
+ * Importa um backup, SUBSTITUINDO todos os dados.
+ * O arquivo é validado por inteiro antes de qualquer alteração (ver src/backup.ts);
+ * se algo for inválido, lança erro e o banco fica intacto.
+ */
 export async function importData(data: unknown) {
-  const d = data as Partial<BackupFile>;
-  if (
-    d?.app !== 'arcanjo-gym' ||
-    !Array.isArray(d.exercises) ||
-    !Array.isArray(d.workouts) ||
-    !Array.isArray(d.sessions)
-  ) {
-    throw new Error('Arquivo de backup inválido.');
-  }
+  const clean = validateBackup(data);
   await db.transaction('rw', db.exercises, db.workouts, db.sessions, async () => {
     await Promise.all([db.exercises.clear(), db.workouts.clear(), db.sessions.clear()]);
-    await db.exercises.bulkAdd(d.exercises!);
-    await db.workouts.bulkAdd(d.workouts!);
-    await db.sessions.bulkAdd(d.sessions!.map((x) => ({ ...x, entries: x.entries.map(normalizeEntry) })));
+    await db.exercises.bulkAdd(clean.exercises);
+    await db.workouts.bulkAdd(clean.workouts);
+    await db.sessions.bulkAdd(clean.sessions.map((x) => ({ ...x, entries: x.entries.map(normalizeEntry) })));
   });
 }
 

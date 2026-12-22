@@ -4,6 +4,7 @@ import { db, type Workout, type WorkoutItem } from '../db';
 import { Modal } from '../components/Modal';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { LoadFields } from '../components/LoadFields';
+import { LIMITS } from '../backup';
 import { CARDIO_GROUP } from '../db';
 import { fmtPlan } from '../progress';
 import { fmtKg, uid, volumeOf, WEEKDAYS_SHORT } from '../utils';
@@ -133,6 +134,7 @@ export function Workouts() {
                 className="input"
                 value={draft.name}
                 placeholder="Ex.: Treino A – Peito e Tríceps"
+                maxLength={LIMITS.text}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 autoFocus
               />
@@ -223,7 +225,7 @@ export function Workouts() {
                 ...d,
                 items: [
                   ...d.items,
-                  ...ids.map((exerciseId) =>
+                  ...ids.slice(0, Math.max(0, LIMITS.itemsPerWorkout - d.items.length)).map((exerciseId) =>
                     exMap.get(exerciseId)?.group === CARDIO_GROUP
                       ? { uid: uid(), exerciseId, sets: 0, reps: 0, weight: 0, cardio: true, minutes: 30, distance: 0 }
                       : { uid: uid(), exerciseId, sets: 3, reps: 10, weight: 0 },

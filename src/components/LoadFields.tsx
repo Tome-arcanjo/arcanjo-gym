@@ -1,4 +1,5 @@
 import type { CardioFields } from '../db';
+import { clampField } from '../backup';
 
 export type LoadField = 'sets' | 'reps' | 'weight' | 'minutes' | 'distance';
 
@@ -36,7 +37,7 @@ export function LoadFields({
             inputMode={FIELDS[f].decimal ? 'decimal' : 'numeric'}
             aria-label={`${FIELDS[f].label} de ${name}`}
             value={item[f] ?? 0}
-            onChange={(e) => onChange(f, Number(e.target.value))}
+            onChange={(e) => onChange(f, clampField(f, Number(e.target.value)))}
           />
         </label>
       ))}

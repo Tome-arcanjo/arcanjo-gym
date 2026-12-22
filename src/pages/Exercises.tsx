@@ -4,6 +4,7 @@ import { db, workoutsUsingExercise, type Exercise } from '../db';
 import { MUSCLE_GROUPS } from '../seed';
 import { Modal } from '../components/Modal';
 import { normalize } from '../utils';
+import { LIMITS } from '../backup';
 
 export function Exercises() {
   const exercises = useLiveQuery(() => db.exercises.orderBy('name').toArray(), []) ?? [];
@@ -124,6 +125,7 @@ export function Exercises() {
               <span className="field-label">Nome</span>
               <input
                 className="input"
+                maxLength={LIMITS.text}
                 value={draft.name}
                 autoFocus
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}

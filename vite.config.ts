@@ -37,6 +37,5 @@ export default defineConfig({
       },
     }),
   ],
-  // host: true permite abrir o app pelo celular na mesma rede Wi-Fi (modo dev)
-  server: { host: true },
+  // O servidor de desenvolvimento fica só em localhost (padrão do Vite), sem expor na rede.
 });
